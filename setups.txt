@@ -1,3 +1,5 @@
 # DS setups - une ligne par paire
 # MINR x = ratio mini pour CE setup (tests compte demo)
 # Haut de ZONE (achat) = ligne de marge DS : cloture au-dessus = declencheur
+AUDNZD | ZONE 1.21740 1.21970 | SL 1.20900 | TP 1.25710 | Z1 1.22270 1.22400 | Z2 1.22900 1.23000 | Z3 1.23490 1.23600 | Z4 1.24000 1.24150 | Z5 1.24610 1.24760 | TF M30 | MINR 2.5
+GBPAUD | ZONE 1.96190 1.96490 | SL 1.97960 | TP 1.88681 | Z1 1.95341 1.95679 | Z2 1.94664 1.95002 | Z3 1.93464 1.93731 | Z4 1.91554 1.91943 | Z5 1.90033 1.90422 | TF M30 | MINR 2.5
