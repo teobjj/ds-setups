@@ -6,5 +6,5 @@ GBPAUD | ZONE 1.96190 1.96490 | SL 1.97960 | TP 1.88681 | Z1 1.95341 1.95679 | Z
 AUDNZD | ZONE 1.22270 1.22430 | SL 1.21370 | TP 1.25700 | Z1 1.22900 1.23000 | Z2 1.23490 1.23600 | Z3 1.24000 1.24150 | Z4 1.24610 1.24760 | TF M30 | MINR 2.5
 # AUDJPY : declencheur cloture 01.12 20:00 manque (robot absent) -> pullback : retour dans la zone puis recassure, decision Jorge 01.12
 AUDJPY | ZONE 106.400 106.602 | SL 105.158 | TP 111.168 | Z1 106.864 106.984 | Z2 107.470 107.590 | Z3 108.482 108.602 | TF M30 | MINR 2.5
-# GBPUSD H1 : sortie S2 = ligne de cou double creux 30.11/01.12 ; EMA 100 encore baissiere au 01.12 (doit etre plate au declencheur) ; decision Jorge 01.12
-GBPUSD | ZONE 1.30750 1.31050 | SL 1.30050 | TP 1.34560 | Z1 1.31220 1.31440 | Z2 1.31688 1.31776 | Z3 1.32205 1.32325 | Z4 1.33432 1.33552 | TF H1 | MINR 2.5
+# GBPUSD H1 : sortie S2 = ligne de cou double creux 30.11/01.12 ; SL sous chiffre rond 1.3000 ; EMA 100 encore baissiere au 01.12 (doit etre plate au declencheur) ; decision Jorge 01.12
+GBPUSD | ZONE 1.30750 1.31050 | SL 1.29900 | TP 1.34560 | Z1 1.31220 1.31440 | Z2 1.31688 1.31776 | Z3 1.32205 1.32325 | Z4 1.33432 1.33552 | TF H1 | MINR 2.5
