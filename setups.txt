@@ -2,7 +2,7 @@
 # MINR x = ratio mini pour CE setup (tests compte demo)
 # Haut de ZONE (achat) = ligne de marge DS : cloture au-dessus = declencheur
 GBPAUD | ZONE 1.96190 1.96490 | SL 1.97960 | TP 1.88681 | Z1 1.95341 1.95679 | Z2 1.94664 1.95002 | Z3 1.93464 1.93731 | Z4 1.91554 1.91943 | Z5 1.90033 1.90422 | TF M30 | MINR 2.5
-# AUDNZD : 2e opportunite (retour dans la zone puis recassure), hors regle Benjamin, decision Jorge 01.12
-AUDNZD | ZONE 1.21740 1.21970 | SL 1.20900 | TP 1.25700 | Z1 1.22270 1.22400 | Z2 1.22900 1.23000 | Z3 1.23490 1.23600 | Z4 1.24000 1.24150 | Z5 1.24610 1.24760 | TF M30 | MINR 2.5
+# AUDNZD : 1re cassure 1.2197 hors horaires (01.12 04:00) -> ex-Z1 1.2227-1.2240 devient la zone de prix (regle CADJPY Benjamin), decision Jorge 01.12
+AUDNZD | ZONE 1.22270 1.22430 | SL 1.21370 | TP 1.25700 | Z1 1.22900 1.23000 | Z2 1.23490 1.23600 | Z3 1.24000 1.24150 | Z4 1.24610 1.24760 | TF M30 | MINR 2.5
 # AUDJPY : declencheur cloture 01.12 20:00 manque (robot absent) -> pullback : retour dans la zone puis recassure, decision Jorge 01.12
 AUDJPY | ZONE 106.400 106.602 | SL 105.158 | TP 111.168 | Z1 106.864 106.984 | Z2 107.470 107.590 | Z3 108.482 108.602 | TF M30 | MINR 2.5
