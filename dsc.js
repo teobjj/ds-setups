@@ -1,4 +1,4 @@
-// DS_CALC v1.2 (3 déc. 2026) — calculs fixes de la Double Structure (TradingView, onglet du graphique)
+// DS_CALC v1.3 (7 déc. 2026) — calculs fixes de la Double Structure (TradingView, onglet du graphique) + lecture seule de l indicateur PTM de Benjamin
 window.DSC = (() => {
   const P = { dowW: 14, zoneW: 5, ema: 100, atr: 14, slopeBars: 10, flatK: 0.25,
               marginK: 0.4, palierFrac: 1 / 3, lookbackDays: 40, minR: 2.5, pbMinR: 2.22 };
@@ -90,7 +90,7 @@ window.DSC = (() => {
     res.emaEtat = Math.abs(E[n - 1] - E[n - 1 - P.slopeBars]) < P.flatK * atr ? 'plate'
       : ((E[n - 1] > E[n - 1 - P.slopeBars]) === down ? 'retournée' : 'penche sens S1');
     res.finS1 = { at: fmtT(B[ie].t), p: down ? B[ie].l : B[ie].h };
-    if (!best) { res.S1 = 'PAS DE S1 (série de Dow cassée ou < 3 sommets / 3 creux)'; res.candidats = cand.map(q => fmtT(B[q.i].t) + ' ' + q.p); return res; }
+    if (!best) { res.S1 = 'PAS DE S1 (série de Dow cassée ou < 3 sommets / 3 creux)'; res.candidats = cand.map(q => fmtT(B[q.i].t) + ' ' + q.p); try { res.ptmControle = ptmCompare(); } catch (e) {} return res; }
     const oc = B[best.o.i];
     res.S1 = { origine: fmtT(oc.t) + ' ' + best.o.p.toFixed(dec), TP_cloture: +oc.c.toFixed(dec), sommets: best.nH, creux: best.nL,
       cassuresTolerees: best.ser.viol };
@@ -102,6 +102,7 @@ window.DSC = (() => {
     res.pivotSL = { dow14: p14 ? fmtT(B[p14.i].t) + ' ' + p14.p : null, zone5: p5 ? fmtT(B[p5.i].t) + ' ' + p5.p : null };
     res.marge = +(P.marginK * atr).toFixed(dec);
     res._num = { pip, dec, down, ema: E[n - 1], tp: oc.c, piv: p14 ? p14.p : (p5 ? p5.p : null), marge: P.marginK * atr };
+    try { res.ptmControle = ptmCompare(); } catch (e) { res.ptmControle = 'lecture PTM impossible : ' + e.message; }
     last = res;
     return res;
   }
@@ -126,6 +127,36 @@ window.DSC = (() => {
   function chunk(k, size = 400, days = 44) { const B = sel(days); return JSON.stringify({ sym: chart().symbol(), tf: chart().resolution(), part: k, total: Math.ceil(B.length / size), bars: B.slice(k * size, (k + 1) * size) }); }
   function downloadBars(days = 44) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([exportBars(days)], { type: 'application/json' }));
     a.download = 'DS_bars_' + chart().symbol().replace(/\W/g, '_') + '.json'; a.click(); return a.download; }
-  return { P, run, verify, ratio, lot, exportBars, chunk, downloadBars, bars, fractals, zigzag };
+  // Indicateur de Benjamin « PTM | Structure de marché » : lecture SEULE (contrôle, ne décide rien).
+  function ptm() {
+    const cw = chart()._chartWidget.model(), m = cw.model(), B = bars();
+    const st = m.dataSources().find(d => d.isStudy && d.metaInfo && /PTM/i.test(d.metaInfo().description || d.metaInfo().shortDescription || '') && /structure/i.test(d.metaInfo().description || ''));
+    if (!st) return { absent: 'indicateur PTM Structure pas sur ce graphique' };
+    const g = st.graphics(), pc = g._primitivesCollection, idx = g._indexes || [];
+    const Lm = pc.dwglabels && pc.dwglabels.get('labels'); if (!Lm) return { absent: 'pas de labels' };
+    const L = [...Lm.values()][0]; const seen = new Set(), out = [];
+    for (const l of L._primitivesDataById.values()) {
+      if (!l.tt || seen.has(l.tt)) continue; seen.add(l.tt);
+      const k = /^Haut/i.test(l.tt) ? 'H' : /^Bas/i.test(l.tt) ? 'L' : '?';
+      // l.y = position de la flèche (décalée) ; le niveau réel = CLÔTURE de la bougie repérée (mèche donnée à part).
+      const bi = idx[l.x], v = bi != null ? cw.mainSeries().bars().valueAt(bi) : null, t = v ? v[0] : null;
+      const conf = (l.tt.match(/confirm\S* le ([0-9/ :]+)/i) || [])[1] || '';
+      out.push({ k, t, quand: t ? fmtT(t) : '?', p: v ? v[4] : l.y, meche: v ? (k === 'H' ? v[2] : v[3]) : null, confirmeUTC: conf.trim(), raison: /retest/i.test(l.tt) ? 'retest' : 'mouvement opposé' });
+    }
+    return out.sort((a, b) => (a.t || 0) - (b.t || 0));
+  }
+  // Compare les points PTM aux pivots DSC (fractale ±14) : écart en pips, ou « absent chez DSC ».
+  function ptmCompare(win = 10) {
+    const pts = ptm(); if (!Array.isArray(pts)) return pts;
+    const B = bars(), sym = chart().symbol(), pip = /JPY/.test(sym) ? 0.01 : 0.0001, F = fractals(B, P.dowW, 0, B.length - 1);
+    return pts.map(q => {
+      const i = B.findIndex(b => b.t === q.t);
+      const f = F.filter(x => x.k === q.k && Math.abs(x.i - i) <= win).sort((a, b) => Math.abs(a.i - i) - Math.abs(b.i - i))[0];
+      // On compare la MÈCHE de la bougie PTM au pivot DSC (DSC travaille sur les mèches).
+      const d = pip === 0.01 ? 3 : 5;
+      return { type: q.k === 'H' ? 'haut' : 'bas', PTM: q.quand + ' clôture ' + q.p.toFixed(d) + ' / mèche ' + (q.meche != null ? q.meche.toFixed(d) : '?'), DSC: f ? fmtT(B[f.i].t) + ' ' + f.p : 'absent chez DSC', ecartPips: f && q.meche != null ? +(Math.abs(f.p - q.meche) / pip).toFixed(1) : null, confirmeUTC: q.confirmeUTC };
+    });
+  }
+  return { P, run, verify, ratio, lot, exportBars, chunk, downloadBars, bars, fractals, zigzag, ptm, ptmCompare };
 })();
-'DSC v1.2 prêt';
+'DSC v1.3 prêt';
