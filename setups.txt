@@ -1,3 +1,5 @@
 # DS setups - une ligne par paire
 # MINR x = ratio mini pour CE setup (tests compte demo)
 # Haut de ZONE (achat) = ligne de marge DS : cloture au-dessus = declencheur
+
+EURUSD | ZONE 1.08650 1.08833 | SL 1.07848 | TP 1.12600 | Z1 1.09200 1.09260 | Z2 1.09340 1.09440 | Z3 1.09930 1.10060 | TF H1 | MINR 2.5
